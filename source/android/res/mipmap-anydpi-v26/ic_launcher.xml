@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon (API 26+). The foreground PNGs in res/drawable-<density>/ already inset
+     the logo to the 66dp safe zone, so no <scale>/<translate> is needed here. Below API 26
+     the launcher falls back to the legacy res/mipmap-<density>/ic_launcher.png bitmaps. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>

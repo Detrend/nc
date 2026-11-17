@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive-icon background: warm near-black taken from the desktop icon's darkest
+     stone (#201010), dark enough that the logo's own dark faces still read against it.
+     108dp is the adaptive-icon canvas; the launcher masks it (squircle on most OEMs). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M0,0h108v108h-108z"
+        android:fillColor="#100B09" />
+</vector>
