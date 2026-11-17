@@ -1,11 +1,17 @@
 // Project Nuclidean Source File
 #include "logging.h"
+#include "common.h"
+#include "types.h"
 
 #include<iostream>
 #include <vector>
 #include <unordered_map>
 #include <algorithm>
 #include <tuple>
+
+#ifdef NC_OS_ANDROID
+#include <android/log.h>
+#endif
 
 namespace nc::logging 
 {
@@ -19,11 +25,36 @@ static LoggingFunction PLAIN_STDOUT_WRITER = [](const std::string& message, cons
 };
 
 //==============================================================================
-static LoggingFunction IMPORTANT_STDERR_WRITER = [](const std::string& message, const LoggingContext& ctx) 
+static LoggingFunction IMPORTANT_STDERR_WRITER = [](const std::string& message, const LoggingContext& ctx)
 {
     const char* const heading = ctx.severity == LoggingSeverity::error ? "!ERROR" : "Warning";
     std::cerr << heading << ": \"" << message << "\" in " << ctx.file_name<< ", ln." << ctx.line_number << std::endl;
 };
+
+#if defined(NC_OS_ANDROID)
+
+// All android logs must use this tag so that our logs are observable via `adb logcat -s Nuclidean`
+static const cstr ANDROID_LOGCAT_TAG = "Nuclidean";
+
+//==============================================================================
+// std::cout/std::cerr go nowhere on Android - logcat is the only place the output is observable (adb logcat -s Nuclidean).
+static LoggingFunction ANDROID_LOGCAT_MESSAGE_WRITER = [](const std::string& message, const LoggingContext&)
+{
+    __android_log_print(ANDROID_LOG_INFO, ANDROID_LOGCAT_TAG, "%s", message.c_str());
+};
+
+//==============================================================================
+static LoggingFunction ANDROID_LOGCAT_IMPORTANT_WRITER = [](const std::string& message, const LoggingContext& ctx)
+{
+    const bool is_error = (ctx.severity == LoggingSeverity::error);
+    __android_log_print
+    (
+        (is_error ? ANDROID_LOG_ERROR : ANDROID_LOG_WARN), 
+        ANDROID_LOGCAT_TAG, "%s: \"%s\" in %s, ln.%s",
+        (is_error ? "!ERROR" : "Warning"), message.c_str(), ctx.file_name, ctx.line_number
+    );
+};
+#endif
 
 
 
@@ -72,10 +103,16 @@ class Logger
 };
 
 static Logger DefaultLogger = Logger
-{ 
+{
     { LoggingSeverity::message, PLAIN_STDOUT_WRITER },
     { LoggingSeverity::warning, IMPORTANT_STDERR_WRITER },
     { LoggingSeverity::error, IMPORTANT_STDERR_WRITER }
+#if defined(__ANDROID__)
+    // Both destinations stay registered: logcat is what adb shows, stdout is still where a redirected run (e.g. SDL stdout capture) lands.
+    , { LoggingSeverity::message, ANDROID_LOGCAT_MESSAGE_WRITER }
+    , { LoggingSeverity::warning, ANDROID_LOGCAT_IMPORTANT_WRITER }
+    , { LoggingSeverity::error,   ANDROID_LOGCAT_IMPORTANT_WRITER }
+#endif
 };
 
 

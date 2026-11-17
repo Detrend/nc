@@ -15,8 +15,14 @@ namespace nc
 
 #if defined(_WIN32)
 #   define NC_OS_WINDOWS
+#elif defined(__ANDROID__)
+#   define NC_OS_ANDROID
 #elif defined(__linux__)
-#   define NC_OS_LINUX
+#   define NC_OS_LINUX // means desktop linux
+#endif
+
+#if defined(NC_OS_LINUX) || defined(NC_OS_ANDROID)
+#   define NC_OS_UNIX // means any Unix os, currently desktop Linux or Android (both actually running the Linux kernel)
 #endif
 
 
@@ -42,7 +48,7 @@ namespace nc
 #ifdef NC_OS_WINDOWS
 #   define NC_DEBUGBREAK() __debugbreak()
 #   define NC_TODO(_msg) __pragma(message ("TODO: " _msg))
-#elif defined(NC_OS_LINUX)
+#elif defined(NC_OS_UNIX)
 #   define NC_DEBUGBREAK()
 #   define NC_TODO(_msg)
 #endif

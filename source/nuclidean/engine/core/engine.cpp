@@ -11,6 +11,7 @@
 #include <engine/core/module_event.h>
 #include <engine/core/is_engine_module.h>
 #include <engine/core/engine_module_types.h>
+#include <engine/core/android_platform.h>
 
 #include <engine/map/map_system.h>
 #include <engine/entity/entity_system.h>
@@ -177,6 +178,13 @@ static bool should_play_level(const CmdArgs& cmd_args, std::string& out_lvl)
 static void change_current_directory_if_necessary()
 {
   namespace fs = std::filesystem;
+
+#if defined(NC_OS_ANDROID)
+  // On Android, just make sure everything is extracted to the app's internal 
+  // storage and set that as the current directory.
+  prepare_android_workspace();
+  return;
+#endif
 
   std::string curr_path = fs::current_path().make_preferred().generic_string();
   std::string old_path     = curr_path;
@@ -422,6 +430,8 @@ int init_engine_and_run_game(const CmdArgs& args)
   g_engine->terminate();
 
   delete g_engine;
+
+  SDL_Quit();
   return 0;
 }
 
@@ -782,6 +792,10 @@ void Engine::run()
         : (fps_limited ? 1.0f / CVars::fps_limit : 0.0f);
       while (frame_time < min_frame_time)
       {
+#if defined(NC_OS_ANDROID)
+        // Don't do a pure spin loop on mobile. It wastes battery, can starve SDL's event thread and overall makes the system more likely to randomly kill us.
+        SDL_Delay(1u);
+#endif
         // Spin until the time runs out
         current_time = std::chrono::high_resolution_clock::now();
         frame_time   = eu::duration_to_seconds(previous_time, current_time);

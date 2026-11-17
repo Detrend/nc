@@ -61,6 +61,11 @@ bool SoundSystem::is_handle_valid(const SoundHandle& handle) const
     return false;
   }
 
+  if (terminated)
+  {
+    return false;
+  }
+
   bool free  = channels[handle.channel].is_free;
   bool okgen = channels[handle.channel].generation == handle.generation;
 
@@ -486,6 +491,12 @@ bool SoundSystem::terminate_impl()
 
   // Release the lock
   some_channel_was_just_stopped.store(false);
+
+  // Close the audio device. Mix_Quit() only unloads the music codecs - without this
+  // the device and SDL's mixing thread stay alive, which on Android means SDL's OpenSL
+  // ES callback thread keeps playing music after SDL_main returns and the activity is gone.
+  Mix_CloseAudio();
+  device_id = 0;
 
   // Free up the sound chunks
   for (Mix_Chunk*& chunk : g_loaded_sound_chunks)

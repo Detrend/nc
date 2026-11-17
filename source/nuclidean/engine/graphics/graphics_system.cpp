@@ -207,9 +207,22 @@ std::optional<std::string> GraphicsSystem::try_create_opengl_context(const GlLoa
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, instructions.requested_major);
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, instructions.requested_minor);
   SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
+#if defined(NC_OS_ANDROID)
+  // And Android, we have to explicitly ask for the default framebuffer to be RGBA8
+  SDL_GL_SetAttribute(SDL_GL_RED_SIZE,   8);
+  SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
+  SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE,  8);
+  SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 8);
+  // Also asking for Debug context on Android never succeeds and can crash
+#else
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG);
+#endif
 
-  constexpr u32  SDL_WIN_FLAGS = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_MAXIMIZED | SDL_WINDOW_ALLOW_HIGHDPI;
+  constexpr u32 SDL_WIN_FLAGS = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI
+#if !defined(NC_OS_ANDROID)
+    | SDL_WINDOW_MAXIMIZED   // doesn't have defined behavior on Android or something like that
+#endif
+    ;
   constexpr cstr WINDOW_NAME = "N U C L I D E A N";
   constexpr auto WIN_POS = SDL_WINDOWPOS_UNDEFINED;
 
@@ -300,12 +313,25 @@ bool GraphicsSystem::init(const InitArgs& args)
     SDL_SetHint(SDL_HINT_OPENGL_ES_DRIVER, "1");
   }
 
+#if defined(NC_OS_ANDROID)
+  // Fingers get synthesized into mouse events, which is how ImGui menus respond
+  // to touch without patching imgui_impl_sdl2.cpp (its platform whitelist is
+  // irrelevant here - it guards SDL_HAS_CAPTURE_AND_GLOBAL_MOUSE, off on Android).
+  SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "1");
+  // Pauses the app thread while the activity is backgrounded, instead of letting the frame loop run against a dead GL context.
+  SDL_SetHint(SDL_HINT_ANDROID_BLOCK_ON_PAUSE, "1");
+#endif
+
   NC_TODO("Log out an error when the graphics system initialization fails");
   NC_TODO("Terminate the already set-up SDL stuff on failed initialization.");
 
   // init SDL
-  constexpr auto SDL_INIT_FLAGS = SDL_INIT_VIDEO | SDL_INIT_EVENTS;
-  
+  constexpr auto SDL_INIT_FLAGS = SDL_INIT_VIDEO | SDL_INIT_EVENTS
+#if defined(NC_OS_ANDROID)
+    | SDL_INIT_AUDIO   // SDL_mixer's Mix_OpenAudioDevice needs the audio subsystem
+#endif
+    ;
+
   if (SDL_Init(SDL_INIT_FLAGS) < 0)
   {
     // failed to init SDL, see what's the issue
@@ -316,6 +342,10 @@ bool GraphicsSystem::init(const InitArgs& args)
 
 
   StackVector<GlLoadingInstructions, 4> configs;
+#if defined(NC_OS_ANDROID)
+  // Just ask outright for GL ES 3.1. Creating and destroying the window multiple times is problematic on Android.
+  configs.emplace_back(GlLoadingInstructions{ .profile = SDL_GL_CONTEXT_PROFILE_ES, .result_backend = RenderBackend::OpenGLES, .requested_major = 3, .requested_minor = 1, .expected_major = 3, .least_expected_minor = 1 });
+#else
   if(! args.force_gles) { // Skip if forcing OpenGL ES
       // Desktop OpenGL 4.3 - our main renderer backend
       configs.emplace_back(GlLoadingInstructions{ .profile = SDL_GL_CONTEXT_PROFILE_CORE, .result_backend = RenderBackend::OpenGL, .requested_major = 4, .requested_minor = 3, .expected_major = 4, .least_expected_minor = 3 });
@@ -326,6 +356,7 @@ bool GraphicsSystem::init(const InitArgs& args)
   configs.emplace_back(GlLoadingInstructions{ .profile = SDL_GL_CONTEXT_PROFILE_ES, .result_backend = RenderBackend::OpenGLES, .requested_major = 3, .requested_minor = 2, .expected_major = 3, .least_expected_minor = 1 });
   // Finally ask directly for GL ES 3.1
   configs.emplace_back(GlLoadingInstructions{ .profile = SDL_GL_CONTEXT_PROFILE_ES, .result_backend = RenderBackend::OpenGLES, .requested_major = 3, .requested_minor = 1, .expected_major = 3, .least_expected_minor = 1 });
+#endif
 
   m_backend = RenderBackend::None;
   std::optional<std::string> last_error;
@@ -383,8 +414,13 @@ bool GraphicsSystem::init(const InitArgs& args)
   glEnable(GL_DEPTH_TEST);
   glEnable(GL_CULL_FACE);
 
+#if defined(NC_OS_ANDROID)
+  // Use VSync on Android to not drain the battery.
+  SDL_GL_SetSwapInterval(1);
+#else
   // disable vsync and unlock fps
   SDL_GL_SetSwapInterval(0);
+#endif
 
   MeshManager::get().init();
   TextureManager::get().load_directory(ResLifetime::Game, "content/textures");
