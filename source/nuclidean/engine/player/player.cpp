@@ -532,10 +532,11 @@ void Player::handle_railgun(nc::PlayerSpecificInputs& curr_input, nc::PlayerSpec
       sound_system.play_oneshot(Sounds::railgun_fire);
     }
   }
-  else
+  else if(!holding_prev && !holding_now)
   {
     WeaponAnimFSM& fsm = this->get_current_weapon_fsm();
-    if (fsm.get_time() >= get_weapon_fire_t(WEAPON_ANIMS[this->current_weapon]) - 0.1f)
+    if (this->get_current_weapon_fsm().get_state() == WeaponStates::attack && 
+      fsm.get_time() >= get_weapon_fire_t(WEAPON_ANIMS[this->current_weapon]) - 0.1f)
     {
       return;
     }
