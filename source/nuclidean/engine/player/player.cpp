@@ -482,7 +482,7 @@ void Player::handle_railgun(nc::PlayerSpecificInputs& curr_input, nc::PlayerSpec
   bool holding_now = curr_input.keys & flag;
   bool holding_prev = prev_input.keys & flag;
   // START ANIM
-  if (holding_now && !holding_prev)
+  if (holding_now && this->get_current_weapon_fsm().get_state() == WeaponStates::idle)
   {
     if (current_ammo[this->current_weapon] == 0)
     {
