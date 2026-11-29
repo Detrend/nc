@@ -31,6 +31,7 @@
 #include <engine/player/level_types.h>
 #include <engine/player/player.h>
 
+#include <engine/network/network_system.h>
 #include <engine/ui/user_interface_system.h>
 
 #include <memory.h>
@@ -1134,6 +1135,18 @@ SDL_Window* GraphicsSystem::get_window()
 void GraphicsSystem::set_shadows(bool shadows)
 {
   m_renderer->set_shadows(shadows);
+}
+
+//==============================================================================
+void GraphicsSystem::set_vsync_enabled(bool enabled)
+{
+  const bool enable = enabled && !NetworkSystem::get().is_multiplayer();
+  if (SDL_GL_SetSwapInterval(enable ? 1 : 0) != 0)
+  {
+    nc_warn("Failed to {} vsync: {}", enable ? "enable" : "disable", SDL_GetError());
+    return;
+  }
+  m_vsync_enabled = enable;
 }
 
 }

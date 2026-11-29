@@ -88,6 +88,11 @@ public:
   SDL_Window* get_window();
   void set_shadows(bool shadows);
 
+  // Turns vsync on or off. Multiplayer keeps vsync always off.
+  void set_vsync_enabled(bool enabled);
+  // Determine if vsync if enabled
+  bool is_vsync_enabled() const { return m_vsync_enabled; }
+
   RenderBackend get_backend() const { return m_backend; }
 
 private:
@@ -117,6 +122,7 @@ private:
   std::vector<MeshHandle> m_sector_meshes;
   std::vector<bool>       m_dirty_sectors;
   RenderBackend           m_backend;
+  bool                    m_vsync_enabled = false;
 
 #if NC_DEBUG_DRAW
   using DebugRendererPtr = std::unique_ptr<class TopDownDebugRenderer>;

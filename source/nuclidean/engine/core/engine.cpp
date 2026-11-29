@@ -759,6 +759,7 @@ void Engine::run()
 
   InputSystem& input_system = this->get_module<InputSystem>();
   NetworkSystem& network_system = this->get_module<NetworkSystem>();
+  const GraphicsSystem& graphics_system = this->get_module<GraphicsSystem>();
 
   {
     NC_SCOPE_COUNTER(total_runtime)
@@ -775,9 +776,10 @@ void Engine::run()
       eu::limit_min_frametime(frame_time);
 
       // Limit the FPS if desired
+      const bool fps_limited   = CVars::has_fps_limit && !graphics_system.is_vsync_enabled();
       const f32 min_frame_time = network_system.is_multiplayer()
         ? MULTIPLAYER_FIXED_DELTA_TIME
-        : (CVars::has_fps_limit ? 1.0f / CVars::fps_limit : 0.0f);
+        : (fps_limited ? 1.0f / CVars::fps_limit : 0.0f);
       while (frame_time < min_frame_time)
       {
         // Spin until the time runs out
