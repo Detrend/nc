@@ -482,7 +482,7 @@ void Player::handle_railgun(nc::PlayerSpecificInputs& curr_input, nc::PlayerSpec
   bool holding_now = curr_input.keys & flag;
   bool holding_prev = prev_input.keys & flag;
   // START ANIM
-  if (holding_now && !holding_prev)
+  if (holding_now && this->get_current_weapon_fsm().get_state() == WeaponStates::idle)
   {
     if (current_ammo[this->current_weapon] == 0)
     {
@@ -532,10 +532,11 @@ void Player::handle_railgun(nc::PlayerSpecificInputs& curr_input, nc::PlayerSpec
       sound_system.play_oneshot(Sounds::railgun_fire);
     }
   }
-  else
+  else if(!holding_prev && !holding_now) // Release trigger
   {
     WeaponAnimFSM& fsm = this->get_current_weapon_fsm();
-    if (fsm.get_time() >= get_weapon_fire_t(WEAPON_ANIMS[this->current_weapon]) - 0.1f)
+    if (this->get_current_weapon_fsm().get_state() == WeaponStates::attack && 
+      fsm.get_time() >= get_weapon_fire_t(WEAPON_ANIMS[this->current_weapon]) - 0.1f)
     {
       return;
     }
