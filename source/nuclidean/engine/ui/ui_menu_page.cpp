@@ -644,6 +644,7 @@ void OptionsPage::draw(ShaderProgramHandle button_material, GLuint VAO)
   sensitivity_text->draw(button_material);
   crosshair_text->draw(button_material);
   shadow_text->draw(button_material);
+  vsync_text->draw(button_material);
 
   if (is_windowed)
   {
@@ -661,6 +662,15 @@ void OptionsPage::draw(ShaderProgramHandle button_material, GLuint VAO)
   else
   {
     shadow_off_button->draw(button_material);
+  }
+
+  if (is_vsync)
+  {
+    vsync_on_button->draw(button_material);
+  }
+  else
+  {
+    vsync_off_button->draw(button_material);
   }
 
   sound_volume_less->draw(button_material);
@@ -839,6 +849,18 @@ void OptionsPage::load_settings()
         shadow_off();
       }
     }
+
+    for (bool vsync_setting : data["vsync"])
+    {
+      if (vsync_setting)
+      {
+        vsync_on();
+      }
+      else
+      {
+        vsync_off();
+      }
+    }
   }
   catch (int) {}
 }
@@ -859,6 +881,7 @@ void OptionsPage::save_settings()
   data["crosshair"] = crosshair_step;
   data["fullscreen"] = !is_windowed;
   data["shadows"] = is_shadows;
+  data["vsync"] = is_vsync;
 
   f << data;
   f.close();
@@ -957,6 +980,20 @@ void OptionsPage::shadow_off()
 }
 
 //=============================================================================================
+void OptionsPage::vsync_on()
+{
+  is_vsync = true;
+  get_engine().get_module<GraphicsSystem>().set_vsync_enabled(is_vsync);
+}
+
+//=============================================================================================
+void OptionsPage::vsync_off()
+{
+  is_vsync = false;
+  get_engine().get_module<GraphicsSystem>().set_vsync_enabled(is_vsync);
+}
+
+//=============================================================================================
 OptionsPage::OptionsPage() :
   digit_shader(ShaderProgramHandle::from_files(shaders::ui_text::VERTEX_FILE, shaders::ui_text::FRAGMENT_FILE))
 {
@@ -967,8 +1004,11 @@ OptionsPage::OptionsPage() :
   shadow_text = new UiButton("ui_shadows", vec2(-0.3f, -0.3f), vec2(0.3f, 0.066f), std::bind(&OptionsPage::do_nothing, this));
   shadow_on_button = new UiButton("ui_on", vec2(0.3f, -0.3f), vec2(0.3f, 0.066f), std::bind(&OptionsPage::shadow_off, this));
   shadow_off_button = new UiButton("ui_off", vec2(0.3f, -0.3f), vec2(0.3f, 0.066f), std::bind(&OptionsPage::shadow_on, this));
-  fullscreen_button = new UiButton("ui_fullscreen", vec2(0.3f, -0.45f), vec2(0.3f, 0.066f), std::bind(&OptionsPage::set_windowed, this));
-  windowed_button = new UiButton("ui_windowed", vec2(0.3f, -0.45f), vec2(0.3f, 0.066f), std::bind(&OptionsPage::set_fullscreen, this));
+  vsync_text = new UiButton("ui_vsync", vec2(-0.3f, -0.45f), vec2(0.3f, 0.066f), std::bind(&OptionsPage::do_nothing, this));
+  vsync_on_button = new UiButton("ui_on", vec2(0.3f, -0.45f), vec2(0.3f, 0.066f), std::bind(&OptionsPage::vsync_off, this));
+  vsync_off_button = new UiButton("ui_off", vec2(0.3f, -0.45f), vec2(0.3f, 0.066f), std::bind(&OptionsPage::vsync_on, this));
+  fullscreen_button = new UiButton("ui_fullscreen", vec2(0.3f, -0.6f), vec2(0.3f, 0.066f), std::bind(&OptionsPage::set_windowed, this));
+  windowed_button = new UiButton("ui_windowed", vec2(0.3f, -0.6f), vec2(0.3f, 0.066f), std::bind(&OptionsPage::set_fullscreen, this));
 
   sound_volume_less = new UiButton("ui_arrow_left", vec2(0.3f, 0.30f), vec2(0.033f, 0.066f), std::bind(&OptionsPage::set_sound_less, this));
   sound_volume_more = new UiButton("ui_arrow_right", vec2(0.5f, 0.30f), vec2(0.033f, 0.066f), std::bind(&OptionsPage::set_sound_more, this));
@@ -999,6 +1039,9 @@ OptionsPage::~OptionsPage()
   delete crosshair_less;
   delete crosshair_more;
   delete go_back_button;
+  delete vsync_text;
+  delete vsync_on_button;
+  delete vsync_off_button;
 }
 
 //==============================================================================================
@@ -1027,6 +1070,9 @@ void OptionsPage::update(vec2 mouse_pos, u32 prev_mouse, u32 cur_mouse)
   shadow_on_button->set_hover(false);
   shadow_off_button->set_hover(false);
 
+  vsync_on_button->set_hover(false);
+  vsync_off_button->set_hover(false);
+
   if (is_windowed)
   {
     if (windowed_button->is_point_in_rec(mouse_pos))
@@ -1054,6 +1100,21 @@ void OptionsPage::update(vec2 mouse_pos, u32 prev_mouse, u32 cur_mouse)
     if (shadow_off_button->is_point_in_rec(mouse_pos))
     {
       hover_over_button = shadow_off_button;
+    }
+  }
+
+  if (is_vsync)
+  {
+    if (vsync_on_button->is_point_in_rec(mouse_pos))
+    {
+      hover_over_button = vsync_on_button;
+    }
+  }
+  else
+  {
+    if (vsync_off_button->is_point_in_rec(mouse_pos))
+    {
+      hover_over_button = vsync_off_button;
     }
   }
 

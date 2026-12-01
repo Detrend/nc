@@ -108,6 +108,9 @@ private:
   void shadow_on();
   void shadow_off();
 
+  void vsync_on();
+  void vsync_off();
+
   void go_back();
 
   // text
@@ -117,6 +120,7 @@ private:
     
   UiButton* crosshair_text = nullptr;
   UiButton* shadow_text = nullptr;
+  UiButton* vsync_text = nullptr;
     
 
   // buttons
@@ -135,6 +139,8 @@ private:
   UiButton* windowed_button = nullptr;
   UiButton* shadow_on_button = nullptr;
   UiButton* shadow_off_button = nullptr;
+  UiButton* vsync_on_button = nullptr;
+  UiButton* vsync_off_button = nullptr;
 
   // settings properties
   bool is_windowed = true;
@@ -144,6 +150,7 @@ private:
   int sensitivity_step = 4;
   int crosshair_step = 1;
   bool is_shadows = true;
+  bool is_vsync = false;
 };
 
 //======================================================================================
