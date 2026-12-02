@@ -140,15 +140,34 @@ private:
   mutable EntityRedundancyChecker m_light_checker;
   mutable EntityRedundancyChecker m_entity_checker;
 
+
+  // Multiple logical buffers are merged into only 4 SSBOs so that we fit in these limits:
+  //  - max 7 combined output resources (SSBOs + output textures) - imposed by D3D11 feature level 11_0 via ANGLE
+  //  - max 4 SSBOs - minimum guaranteed by OpenGL ES and Adreno GPUs (even the really highend ones) on Android actually don't give us any more than that
+  //  - also Adreno has to be extra special and uses the same binding index namespace for both samplers and SSBOs, so we have to be careful to make sure their indices don't collide
+  
+  // Sizes of structs in 4B words
+  static constexpr size_t SECTOR_GPU_SIZE_WORDS = sizeof(SectorGPU) / sizeof(u32);   // floor_y, ceil_y, walls_offset, walls_count
+  static constexpr size_t WALL_GPU_SIZE_WORDS   = sizeof(WallGPU)   / sizeof(u32);   // start.xy, end.xy, packed_normal, destination, matrix index, CPU padding
+  static_assert(SECTOR_GPU_SIZE_WORDS == 4, "light.frag decodes sectors at stride 4 - remember to update the shader before changing this struct's size");
+  static_assert(WALL_GPU_SIZE_WORDS   == 8, "light.frag decodes walls at stride 8 - remember to update the shader before changing this struct's size");
+
+  static constexpr size_t TILE_WORDS   = 2;                                 // count, offset
+
+  static constexpr u32    WALL_WORD_OFFSET = cast<u32>(MAX_SECTORS * SECTOR_GPU_SIZE_WORDS); // For simplicity don't try to save few kB and just put the wall structs at the pessimistic constant offset
+
   mutable SSBOBuffer<TextureGPU> m_textures_ssbo;
-  mutable SSBOBuffer<u32>        m_light_index_ssbo;
-  mutable SSBOBuffer<u32>        m_light_tiles_ssbo;
+  // Tile data (`TILE_WORDS` per tile), then light indices from word `num_tiles * TILE_WORDS` (uniform shaders::light::LIGHT_INDEX_WORD_OFFSET).
+  mutable SSBOBuffer<u32>        m_tile_light_ssbo;
   mutable SSBOBuffer<u32>        m_light_counter_ssbo;
 
   mutable SSBOBuffer<PointLightGPU> m_point_light_ssbo          { MAX_VISIBLE_POINT_LIGHTS  };
-  mutable SSBOBuffer<SectorGPU>     m_sectors_ssbo              { MAX_SECTORS               };
-  mutable SSBOBuffer<WallGPU>       m_walls_ssbo                { MAX_WALLS                 };
-  mutable SSBOBuffer<mat4>          m_matrices_inv_ssbo         { MAX_PORTALS + MAX_SECTORS };
+  mutable SSBOBuffer<u32>       m_sector_wall_ssbo              { (MAX_SECTORS * SECTOR_GPU_SIZE_WORDS) + (MAX_WALLS * WALL_GPU_SIZE_WORDS) };
+  mutable SSBOBuffer<mat4>      m_matrices_inv_ssbo             { MAX_PORTALS + MAX_SECTORS };
+
+  // CPU-side staging for the merged sector+wall SSBO; uploaded as whole words.
+  mutable std::vector<SectorGPU> m_sector_staging;
+  mutable std::vector<WallGPU>   m_wall_staging;
 
   // Inverse portal matrices live in m_matrices_inv_ssbo[0, MAX_PORTALS), inverse sector matrices (rebuilt every frame) in m_matrices_inv_ssbo[SECTOR_MATRICES_OFFSET, SECTOR_MATRICES_OFFSET + MAX_SECTORS).
   // note: They share one SSBO so that the lighting shader fits into GL_MAX_COMBINED_SHADER_OUTPUT_RESOURCES = 7 (1 color output + 6 SSBOs), which is what ANGLE reports on Direct3D feature level 11_0.

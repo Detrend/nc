@@ -75,6 +75,8 @@ namespace nc
       inline constexpr Uniform<4, u32>  NUM_WALLS;
       inline constexpr Uniform<5, bool> DO_SHADOWS;
       inline constexpr Uniform<6, u32>  SECTOR_MATRICES_OFFSET;
+      inline constexpr Uniform<7, u32>  LIGHT_INDEX_WORD_OFFSET;
+      inline constexpr Uniform<8, u32>  WALL_WORD_OFFSET;
     }
 
     // Sector rendering.
@@ -101,6 +103,7 @@ namespace nc
       inline constexpr Uniform<2, vec2> WINDOW_SIZE;
       inline constexpr Uniform<3, f32>  FAR_PLANE;
       inline constexpr Uniform<4, u32>  NUM_LIGHTS;
+      inline constexpr Uniform<5, u32>  LIGHT_INDEX_WORD_OFFSET;
     }
 
     namespace ui_button

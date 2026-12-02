@@ -65,14 +65,22 @@ layout(location = 3) uniform uint  num_sectors;
 layout(location = 4) uniform uint  num_walls;
 layout(location = 5) uniform bool  do_shadows;
 layout(location = 6) uniform uint  sector_matrices_offset; // index of the first sector matrix in matrices_inv
+layout(location = 7) uniform uint  light_index_word_offset;  // Must match the uniform of the same name in light_culling.comp 
+layout(location = 8) uniform uint  wall_word_offset;        // first word of the wall region in sector_wall_raw
 
-layout(std430, binding = 0) readonly buffer point_light_buffer     { PointLight point_lights[];     };
-layout(std430, binding = 1) readonly buffer light_index_buffer     { uint       light_indices[];    };
-layout(std430, binding = 2) readonly buffer tile_data_buffer       { TileData   tile_data[];        };
-layout(std430, binding = 3) readonly buffer sector_data_buffer     { SectorData sectors[];          };
-layout(std430, binding = 4) readonly buffer wall_data_buffer       { WallData   walls[];            };
-// Portal matrices first, sector matrices from sector_matrices_offset (one buffer to stay within 7 combined output resources on D3D11 FL 11_0 via ANGLE).
-layout(std430, binding = 5) readonly buffer matrices_buffer        { mat4       matrices_inv[];     };
+
+// Multiple logical buffers are merged into only 4 SSBOs so that we fit in these limits:
+//  - max 7 combined output resources (SSBOs + output textures) - imposed by D3D11 feature level 11_0 via ANGLE
+//  - max 4 SSBOs - minimum guaranteed by OpenGL ES and Adreno GPUs (even the really highend ones) on Android actually don't give us any more than that
+//  - also Adreno has to be extra special and uses the same binding index namespace for both samplers and SSBOs, so we have to be careful to make sure their indices don't collide
+
+layout(std430, binding = 8) readonly buffer point_light_buffer     { PointLight point_lights[];     };
+// Raw buffer shared for tiles and light indices (both of these get written by the culling compute shader), light indices start at `light_index_word_offset`
+layout(std430, binding = 9) readonly buffer tile_light_index_buffer { uint tile_light_raw[]; };        // [tile*2] count, offset ... then indices from light_index_word_offset
+// Raw buffer shared for sector and wall structs (both of these get written from CPU), walls start at `wall_word_offset`
+layout(std430, binding = 10) readonly buffer sector_wall_buffer      { uint sector_wall_raw[]; };       // [sector*4] ... then walls from wall_word_offset, 8 words per wall
+// Portal matrices first, sector matrices from sector_matrices_offset (one buffer to stay within both the limit of 7 combined output resources on D3D11 FL 11_0 via ANGLE and limit of 4 SSBOs that's imposed on us by Android's OpenGL ES).
+layout(std430, binding = 11) readonly buffer matrices_buffer        { mat4       matrices_inv[];     };
 
 // ANGLE is dumb and doesn't let us load a whole struct from an SSBO directly, so we have to load field by field xD
 PointLight load_point_light(uint i)
@@ -90,30 +98,43 @@ PointLight load_point_light(uint i)
 
 TileData load_tile_data(uint i)
 {
+  uint base = i * 2u;   // not `const`: GLES only allows constant-expression initializers
   TileData t;
-  t.count  = tile_data[i].count;
-  t.offset = tile_data[i].offset;
+  t.count  = tile_light_raw[base];
+  t.offset = tile_light_raw[base + 1u];
   return t;
+}
+
+uint load_light_index(uint i)
+{
+  return tile_light_raw[light_index_word_offset + i];
 }
 
 SectorData load_sector(uint i)
 {
+  // SectorGPU is uploaded as 4 words: floor_y, ceil_y, walls_offset, walls_count.
+  uint base = i * 4u;
   SectorData s;
-  s.floor_y      = sectors[i].floor_y;
-  s.ceil_y       = sectors[i].ceil_y;
-  s.walls_offset = sectors[i].walls_offset;
-  s.walls_count  = sectors[i].walls_count;
+  s.floor_y      = uintBitsToFloat(sector_wall_raw[base]);
+  s.ceil_y       = uintBitsToFloat(sector_wall_raw[base + 1u]);
+  s.walls_offset = sector_wall_raw[base + 2u];
+  s.walls_count  = sector_wall_raw[base + 3u];
   return s;
 }
 
 WallData load_wall(uint i)
 {
+  // WallGPU is uploaded as 8 words: start.xy, end.xy, packed_normal,
+  // destination, portal_matrix_index, plus a trailing word that exists because
+  // the struct rounds up to vec2's 8-byte alignment. The stride has to match
+  // sizeof(WallGPU) / 4, which is what the engine uploads at (WALL_WORDS).
+  uint base = wall_word_offset + i * 8u;
   WallData w;
-  w.start               = walls[i].start;
-  w.end                 = walls[i].end;
-  w.packed_normal       = walls[i].packed_normal;
-  w.destination         = walls[i].destination;
-  w.portal_matrix_index = walls[i].portal_matrix_index;
+  w.start               = vec2(uintBitsToFloat(sector_wall_raw[base]),     uintBitsToFloat(sector_wall_raw[base + 1u]));
+  w.end                 = vec2(uintBitsToFloat(sector_wall_raw[base + 2u]), uintBitsToFloat(sector_wall_raw[base + 3u]));
+  w.packed_normal       = sector_wall_raw[base + 4u];
+  w.destination         = sector_wall_raw[base + 5u];
+  w.portal_matrix_index = sector_wall_raw[base + 6u];
   return w;
 }
 
@@ -296,7 +317,7 @@ void main()
 
   for (uint i = 0u; i < data.count; i++)
   {
-    uint light_index = light_indices[data.offset + i];
+    uint light_index = load_light_index(data.offset + i);
 
     PointLight light = load_point_light(light_index);
 

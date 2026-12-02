@@ -128,8 +128,7 @@ Renderer::Renderer(u32 win_w, u32 win_h)
     const size_t num_tiles_y = (render_size.y + LIGHT_CULLING_TILE_SIZE_Y - 1) / LIGHT_CULLING_TILE_SIZE_Y;
     const size_t num_tiles = num_tiles_x * num_tiles_y;
 
-    m_light_index_ssbo = SSBOBuffer<u32>(MAX_LIGHTS_PER_TILE * num_tiles);
-    m_light_tiles_ssbo = SSBOBuffer<u32>(num_tiles * 2);
+    m_tile_light_ssbo = SSBOBuffer<u32>(num_tiles * (TILE_WORDS + MAX_LIGHTS_PER_TILE));
     m_light_counter_ssbo = SSBOBuffer<u32>(1);
   }
 
@@ -160,8 +159,7 @@ void Renderer::on_window_resized(u32 width, u32 height)
     const size_t num_tiles_y = (render_size.y + LIGHT_CULLING_TILE_SIZE_Y - 1) / LIGHT_CULLING_TILE_SIZE_Y;
     const size_t num_tiles = num_tiles_x * num_tiles_y;
 
-    m_light_index_ssbo.resize(MAX_LIGHTS_PER_TILE * num_tiles);
-    m_light_tiles_ssbo.resize(num_tiles * 2);
+    m_tile_light_ssbo.resize(num_tiles * (TILE_WORDS + MAX_LIGHTS_PER_TILE));
   }
 }
 
@@ -230,8 +228,8 @@ void Renderer::update_sector_ssbos() const
 {
   const MapSectors& map = GameSystem::get().get_map();
 
-  m_sectors_ssbo.clear();
-  m_walls_ssbo.clear();
+  m_sector_staging.clear();
+  m_wall_staging.clear();
 
   ScratchScoped<scratch_vector<mat4>> portal_matrices_inv(std::initializer_list<mat4>{ mat4(1.0f) }); // index 0 is expected to be a unit matrix
 
@@ -271,11 +269,11 @@ void Renderer::update_sector_ssbos() const
       wall_data.packed_normal = packed_normal;
     }
 
-    const u32 walls_offset = m_walls_ssbo.size_u32();
+    const u32 walls_offset = cast<u32>(m_wall_staging.size());
     const u32 walls_count = cast<u32>(walls_data.size());
-    m_walls_ssbo.extend(std::move(walls_data));
+    m_wall_staging.insert(m_wall_staging.end(), walls_data.begin(), walls_data.end());
 
-    m_sectors_ssbo.push_back
+    m_sector_staging.push_back
     (
       SectorGPU
       {
@@ -287,8 +285,17 @@ void Renderer::update_sector_ssbos() const
     );
   }
 
-  m_sectors_ssbo.update_gpu_data();
-  m_walls_ssbo.update_gpu_data();
+  // Upload the two staged arrays as raw words into the one merged SSBO.
+  m_sector_wall_ssbo.update_gpu_range
+  (
+    0,
+    std::span<u32>{reinterpret_cast<u32*>(m_sector_staging.data()), m_sector_staging.size() * SECTOR_GPU_SIZE_WORDS}
+  );
+  m_sector_wall_ssbo.update_gpu_range
+  (
+    WALL_WORD_OFFSET,
+    std::span<u32>{reinterpret_cast<u32*>(m_wall_staging.data()), m_wall_staging.size() * WALL_GPU_SIZE_WORDS}
+  );
 
   if (portal_matrices_inv->size() > SECTOR_MATRICES_OFFSET)
   {
@@ -307,8 +314,15 @@ void Renderer::update_sector_heights(SectorID sector_id) const
     map.sectors_dynamic[sector_id].floor_height,
     map.sectors_dynamic[sector_id].ceil_height,
   };
-  // Update only floor_y and ceil_y (first 8 bytes of SectorGPU)
-  m_sectors_ssbo.update_gpu_item_bytes(sector_id, 0, heights, sizeof(heights));
+  // Update only floor_y and ceil_y (first 8 bytes of the sector's 4-word slot)
+  m_sector_wall_ssbo.update_gpu_item_bytes(sector_id * SECTOR_GPU_SIZE_WORDS, 0, heights, sizeof(heights));
+
+  // Keep the CPU staging in sync, so a later full re-upload does not resurrect the old heights.
+  if (sector_id < m_sector_staging.size())
+  {
+    m_sector_staging[sector_id].floor_y = heights[0];
+    m_sector_staging[sector_id].ceil_y  = heights[1];
+  }
 }
 
 
@@ -575,24 +589,22 @@ void Renderer::do_light_culling_pass(const CameraData& camera) const
   m_light_culling_shader.use();
 
   m_point_light_ssbo.bind(0);
-  m_light_index_ssbo.bind(1);
-  m_light_tiles_ssbo.bind(2);
-  m_light_counter_ssbo.bind(3);
+  m_tile_light_ssbo.bind(1);
+  m_light_counter_ssbo.bind(2);
 
   m_light_counter_ssbo.clear();
   m_light_counter_ssbo.push_back(0);
   m_light_counter_ssbo.update_gpu_data();
+
+  const size_t num_tiles_x = (cast<size_t>(render_size.x) + LIGHT_CULLING_TILE_SIZE_X - 1) / LIGHT_CULLING_TILE_SIZE_X;
+  const size_t num_tiles_y = (cast<size_t>(render_size.y) + LIGHT_CULLING_TILE_SIZE_Y - 1) / LIGHT_CULLING_TILE_SIZE_Y;
 
   m_light_culling_shader.set_uniform(shaders::light_culling::VIEW, camera.view);
   m_light_culling_shader.set_uniform(shaders::light_culling::INV_PROJECTION, inverse(m_default_projection));
   m_light_culling_shader.set_uniform(shaders::light_culling::WINDOW_SIZE, cast<vec2>(render_size));
   m_light_culling_shader.set_uniform(shaders::light_culling::FAR_PLANE, FAR);
   m_light_culling_shader.set_uniform(shaders::light_culling::NUM_LIGHTS, m_point_light_ssbo.gpu_size_u32());
-
-  const size_t num_tiles_x = (cast<size_t>(render_size.x) + LIGHT_CULLING_TILE_SIZE_X - 1)
-    / LIGHT_CULLING_TILE_SIZE_X;
-  const size_t num_tiles_y = (cast<size_t>(render_size.y) + LIGHT_CULLING_TILE_SIZE_Y - 1)
-    / LIGHT_CULLING_TILE_SIZE_Y;
+  m_light_culling_shader.set_uniform(shaders::light_culling::LIGHT_INDEX_WORD_OFFSET, cast<u32>(num_tiles_x * num_tiles_y * TILE_WORDS));
 
   m_light_culling_shader.dispatch(num_tiles_x, num_tiles_y, 1, true);
 }
@@ -616,25 +628,27 @@ void Renderer::do_lighting_pass(const vec3& view_position) const
   glActiveTexture(GL_TEXTURE5);
   glBindTexture(GL_TEXTURE_2D, m_g_sector);
 
-  // bind light ssbos
-  m_point_light_ssbo.bind(0);
-  m_light_index_ssbo.bind(1);
-  m_light_tiles_ssbo.bind(2);
-  m_sectors_ssbo.bind(3);
-  m_walls_ssbo.bind(4);
-  m_matrices_inv_ssbo.bind(5);
+  // bind light ssbos at indices 8..11 so they do not collide with the sampler bindings above;
+  //  see the note in renderer.h
+  m_point_light_ssbo.bind(8);
+  m_tile_light_ssbo.bind(9);
+  m_sector_wall_ssbo.bind(10);
+  m_matrices_inv_ssbo.bind(11);
 
-  const size_t num_tiles_x = (cast<size_t>(get_render_size().x) + LIGHT_CULLING_TILE_SIZE_X - 1)
-    / LIGHT_CULLING_TILE_SIZE_X;
+  const ivec2 render_size = get_render_size();
+  const size_t num_tiles_x = (cast<size_t>(render_size.x) + LIGHT_CULLING_TILE_SIZE_X - 1) / LIGHT_CULLING_TILE_SIZE_X;
+  const size_t num_tiles_y = (cast<size_t>(render_size.y) + LIGHT_CULLING_TILE_SIZE_Y - 1) / LIGHT_CULLING_TILE_SIZE_Y;
 
   // prepare shader
   m_light_material.use();
   m_light_material.set_uniform(shaders::light::VIEW_POSITION, view_position);
   m_light_material.set_uniform(shaders::light::NUM_TILES_X, cast<u32>(num_tiles_x));
-  m_light_material.set_uniform(shaders::light::NUM_SECTORS, m_sectors_ssbo.gpu_size_u32());
-  m_light_material.set_uniform(shaders::light::NUM_WALLS, m_walls_ssbo.gpu_size_u32());
+  m_light_material.set_uniform(shaders::light::NUM_SECTORS, cast<u32>(m_sector_staging.size()));
+  m_light_material.set_uniform(shaders::light::NUM_WALLS, cast<u32>(m_wall_staging.size()));
   m_light_material.set_uniform(shaders::light::DO_SHADOWS, m_shadows);
   m_light_material.set_uniform(shaders::light::SECTOR_MATRICES_OFFSET, cast<u32>(SECTOR_MATRICES_OFFSET));
+  m_light_material.set_uniform(shaders::light::LIGHT_INDEX_WORD_OFFSET, cast<u32>(num_tiles_x * num_tiles_y * TILE_WORDS));
+  m_light_material.set_uniform(shaders::light::WALL_WORD_OFFSET, WALL_WORD_OFFSET);
 
   EntityRegistry& registry = GameSystem::get().get_entities();
   registry.for_each<AmbientLight>([this](AmbientLight& ambient)

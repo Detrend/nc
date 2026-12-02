@@ -30,10 +30,13 @@ layout(location = 2) uniform vec2 window_size;
 layout(location = 3) uniform float far_plane;
 layout(location = 4) uniform uint num_lights;
 
+// Index into `tile_light_index_buffer` where light indices start.
+layout(location = 5) uniform uint light_index_word_offset; // Must match the uniform of the same name in light.frag 
+
 layout(std430, binding = 0) readonly buffer light_buffer { PointLight lights[]; };
-layout(std430, binding = 1) writeonly buffer light_index_buffer { uint light_indices[]; };
-layout(std430, binding = 2) writeonly buffer tile_data_buffer { TileData tile_data[]; };
-layout(std430, binding = 3) buffer light_index_counter_buffer { uint light_index_counter; };
+// Tile data (2 words per tile) followed by the light indices, as raw words.
+layout(std430, binding = 1) writeonly buffer tile_light_index_buffer { uint tile_light_raw[]; };
+layout(std430, binding = 2) buffer light_index_counter_buffer { uint light_index_counter; };
 
 // ANGLE is dumb and doesn't let us load a whole struct from an SSBO directly, so we have to load field by field xD
 PointLight load_point_light(uint i)
@@ -156,13 +159,13 @@ void main()
     uint offset = atomicAdd(light_index_counter, tile_light_count);
         
     uint tile_index = tile_coords.y * gl_NumWorkGroups.x + tile_coords.x;
-    tile_data[tile_index].count = tile_light_count;
-    tile_data[tile_index].offset = offset;
-        
+    tile_light_raw[tile_index * 2u]       = tile_light_count;
+    tile_light_raw[tile_index * 2u + 1u]  = offset;
+
     // TODO: this for loop can be parallelized within the group
     for (uint i = 0u; i < tile_light_count; i++)
     {
-      light_indices[offset + i] = shared_light_indices[i];
+      tile_light_raw[light_index_word_offset + offset + i] = shared_light_indices[i];
     }
   }
 }
