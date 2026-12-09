@@ -7,6 +7,7 @@
 z_index = 999
 script = ExtResource("1_r24g2")
 entity_type = 1
+entity_typename = "possessed"
 
 [node name="Icon" type="Sprite2D" parent="."]
 texture_filter = 1

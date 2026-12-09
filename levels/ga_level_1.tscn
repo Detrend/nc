@@ -45,6 +45,7 @@
 [ext_resource type="Resource" uid="uid://cm5g45651t52b" path="res://materials/ga_lvl1/window.tres" id="26_0doug"]
 [ext_resource type="Resource" uid="uid://cr5hipkk6gh18" path="res://materials/ga_lvl1/supply_room_3.tres" id="26_xehlr"]
 [ext_resource type="Resource" uid="uid://k08qtijoxejw" path="res://material_textures/ga_textures/metal_panel.tres" id="27_0doug"]
+[ext_resource type="Resource" uid="uid://cnc5hudjpb3x" path="res://material_textures/composites/Button_Tech.tres" id="27_vp5mm"]
 [ext_resource type="Resource" uid="uid://c7k703jblora0" path="res://materials/ga_lvl1/broken_room_supplies.tres" id="28_6kpey"]
 [ext_resource type="Resource" uid="uid://br7k55k3slnyy" path="res://materials/ga_lvl1/living_room.tres" id="29_ruyqr"]
 [ext_resource type="Resource" uid="uid://crn2d88cb4o82" path="res://materials/ga_lvl1/living_room_table.tres" id="30_a6do4"]
@@ -70,6 +71,7 @@
 [ext_resource type="PackedScene" uid="uid://dq3rsp8w14cbs" path="res://prefabs/PickUps/RocketLauncher.tscn" id="62_vp5mm"]
 [ext_resource type="Script" uid="uid://clc81aelnhtob" path="res://scripts/reactivity/hooks/TeleportHook.gd" id="66_vsyfr"]
 [ext_resource type="PackedScene" uid="uid://uu7lnwfy77av" path="res://prefabs/Entities/TeleportDestination.tscn" id="68_grj2i"]
+[ext_resource type="Script" uid="uid://f6c5d4jgyb33" path="res://scripts/reactivity/hooks/GenericActivatorHook.gd" id="69_3njhl"]
 [ext_resource type="PackedScene" uid="uid://c3kjwctw4d8w8" path="res://prefabs/Props/lamp.tscn" id="70_h1mph"]
 [ext_resource type="PackedScene" uid="uid://baxg2nfenfeby" path="res://prefabs/Props/Cup1.tscn" id="71_70omk"]
 [ext_resource type="PackedScene" uid="uid://c3jattvt67o1g" path="res://prefabs/Props/Cup2.tscn" id="72_wftin"]
@@ -4423,7 +4425,7 @@ portal_wall_length = 10.0
 
 [node name="Button" parent="Sectors/Sector-1793x4j" instance=ExtResource("8_rfdhl")]
 position = Vector2(-35, 164)
-texture = ExtResource("8_g73go")
+texture = ExtResource("27_vp5mm")
 stripe_floor_offset = 0.0
 
 [node name="Trigger" type="Node" parent="Sectors/Sector-1793x4j/Button" node_paths=PackedStringArray("target")]
@@ -5005,7 +5007,7 @@ portal_wall_length = 10.0
 
 [node name="Button" parent="Sectors/Sector-1793x2x2m" instance=ExtResource("8_rfdhl")]
 position = Vector2(-60, 278)
-texture = ExtResource("8_g73go")
+texture = ExtResource("27_vp5mm")
 stripe_floor_offset = 0.0
 
 [node name="Trigger" type="Node" parent="Sectors/Sector-1793x2x2m/Button" node_paths=PackedStringArray("target")]
@@ -6308,6 +6310,7 @@ portal_wall_length = 10.0
 
 [node name="Button" parent="Sectors/Sector-1793w2f3c2l" instance=ExtResource("8_rfdhl")]
 position = Vector2(315, -192)
+texture = ExtResource("27_vp5mm")
 texture = ExtResource("8_g73go")
 stripe_floor_offset = 0.0
 
@@ -7192,7 +7195,7 @@ portal_wall_length = 20.0
 
 [node name="Button" parent="Sectors/Sector-1793w2v" instance=ExtResource("8_rfdhl")]
 position = Vector2(365, 90)
-texture = ExtResource("8_g73go")
+texture = ExtResource("27_vp5mm")
 
 [node name="Trigger" type="Node" parent="Sectors/Sector-1793w2v/Button" node_paths=PackedStringArray("target")]
 script = ExtResource("7_4rivd")
@@ -7940,7 +7943,7 @@ portal_wall_length = 10.0
 
 [node name="Button" parent="Sectors/Sector-7481a" instance=ExtResource("8_rfdhl")]
 position = Vector2(13, -8)
-texture = ExtResource("8_g73go")
+texture = ExtResource("27_vp5mm")
 
 [node name="Trigger" type="Node" parent="Sectors/Sector-7481a/Button" node_paths=PackedStringArray("target")]
 script = ExtResource("7_4rivd")
@@ -8361,6 +8364,12 @@ rotation = -1.1847197
 [node name="HpBig4" parent="Entities" instance=ExtResource("10_536nw")]
 position = Vector2(131, 323)
 
+[node name="HpBig11" parent="Entities" instance=ExtResource("10_536nw")]
+position = Vector2(-66, -25)
+
+[node name="HpBig12" parent="Entities" instance=ExtResource("10_536nw")]
+position = Vector2(-65, -36)
+
 [node name="PlasmaRifle2" parent="Entities" instance=ExtResource("11_g73go")]
 position = Vector2(14, 285)
 
@@ -8401,6 +8410,7 @@ position = Vector2(362, 25)
 position = Vector2(356, 17)
 
 [node name="Cultist10" parent="Entities" instance=ExtResource("13_upg8e")]
+visible = false
 position = Vector2(301, 32)
 rotation = 3.07308
 
@@ -8409,6 +8419,7 @@ position = Vector2(331, 31)
 rotation = 2.7117012
 
 [node name="Cultist12" parent="Entities" instance=ExtResource("13_upg8e")]
+visible = false
 position = Vector2(290, -53)
 
 [node name="Cultist13" parent="Entities" instance=ExtResource("13_upg8e")]
@@ -8484,6 +8495,7 @@ position = Vector2(542, -245)
 rotation = 1.8108501
 
 [node name="Cultist22" parent="Entities" instance=ExtResource("13_upg8e")]
+visible = false
 position = Vector2(545, -291)
 rotation = 0.99546444
 
@@ -8492,6 +8504,7 @@ position = Vector2(598, -255)
 rotation = -1.3080426
 
 [node name="Cultist24" parent="Entities" instance=ExtResource("13_upg8e")]
+visible = false
 position = Vector2(580, -207)
 rotation = -0.79632264
 
@@ -8524,6 +8537,7 @@ position = Vector2(555, -308)
 position = Vector2(264, -113)
 
 [node name="Possessed22" parent="Entities" instance=ExtResource("11_yf5a1")]
+visible = false
 position = Vector2(285, -120)
 
 [node name="Possessed23" parent="Entities" instance=ExtResource("11_yf5a1")]
@@ -8540,6 +8554,7 @@ position = Vector2(439, -27)
 rotation = 1.5786164
 
 [node name="Grunt4" parent="Entities" instance=ExtResource("61_acq4m")]
+visible = false
 position = Vector2(438, 6)
 rotation = 1.5786164
 
@@ -9066,7 +9081,7 @@ placement_mode = 1
 
 [node name="AmbientLight" parent="Lights" instance=ExtResource("7_bdnqo")]
 position = Vector2(55, -76)
-intensity = 0.15
+intensity = 0.35
 
 [node name="Activators" type="Node" parent="."]
 script = ExtResource("3_pghxd")
@@ -9106,6 +9121,13 @@ metadata/_custom_type_script = "uid://clc81aelnhtob"
 position = Vector2(334, -349)
 target = NodePath("../../../../Entities/Grunt3")
 
+[node name="Autosave" type="Node" parent="Activators/ActivatorDoorCircle"]
+script = ExtResource("69_3njhl")
+type = "autosave"
+data = Dictionary[String, Variant]({
+"name": ""
+})
+
 [node name="ActivatorDoorOffice" type="Node" parent="Activators"]
 script = ExtResource("9_4g5ls")
 
@@ -9120,6 +9142,13 @@ script = ExtResource("9_4g5ls")
 
 [node name="ActivatorDoorTeleportArena" type="Node" parent="Activators"]
 script = ExtResource("9_4g5ls")
+
+[node name="Autosave" type="Node" parent="Activators/ActivatorDoorTeleportArena"]
+script = ExtResource("69_3njhl")
+type = "autosave"
+data = Dictionary[String, Variant]({
+"name": ""
+})
 
 [node name="ActivatorDoorMToilet1" type="Node" parent="Activators"]
 script = ExtResource("9_4g5ls")
