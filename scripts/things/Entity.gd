@@ -10,6 +10,7 @@ class_name Entity
 @export_group("Internal")
 ## Which in-game entity type is represented by this. DO NOT MODIFY THIS outside the prefabs
 @export var entity_type : EntityType = EntityType.Cultist
+@export var entity_typename : String = ""
 
 ## Which in-game entity type is represented by a given [Entity]
 enum EntityType{
@@ -31,6 +32,7 @@ func custom_export(_s: Sector, output: Dictionary)->void:
 	output["is_player"] = (entity_type == EntityType.Player)
 	output["forward"] = TextUtils.vec3_to_array(_get_forward_direction())
 	output["entity_type"] = int(entity_type)
+	output["entity_typename"] = entity_typename
 	
 	
 func _get_forward_direction()->Vector3:

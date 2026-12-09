@@ -6,6 +6,7 @@
 [node name="Cultist" type="Node2D"]
 z_index = 999
 script = ExtResource("1_ago1j")
+entity_typename = "cultist"
 
 [node name="Icon" type="Sprite2D" parent="."]
 texture_filter = 1
