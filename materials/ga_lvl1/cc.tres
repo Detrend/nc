@@ -23,6 +23,7 @@ metadata/_custom_type_script = "uid://ccx3uqpbyjmyf"
 
 [sub_resource type="Resource" id="Resource_vmr3h"]
 script = ExtResource("5_cewmj")
+priority = 5
 _placement_type = 9
 texture = ExtResource("7_ltfd2")
 metadata/_custom_type_script = "uid://ccx3uqpbyjmyf"

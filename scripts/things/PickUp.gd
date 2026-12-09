@@ -8,10 +8,11 @@ enum PickUpType{
 	HpBig,
 	Shotgun,
 	PlasmaRifle,
-	NailGun,
+	NailGun,	
 	ShotgunAmmo,
 	PlasmaAmmo,
-	NailAmmo
+	NailAmmo,
+	RocketLauncher
 }
 
 ## DO NOT MODIFY THESE outside the specific [PickUp] prefab

@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3 uid="uid://dq3rsp8w14cbs"]
+
+[ext_resource type="Script" uid="uid://8su8gwb3cmui" path="res://scripts/things/PickUp.gd" id="1_seh3n"]
+[ext_resource type="Texture2D" uid="uid://dg8mj3nucrihg" path="res://imgs/pickups/shotgun.png" id="2_tliy1"]
+
+[node name="RocketLauncher" type="Node2D"]
+script = ExtResource("1_seh3n")
+
+[node name="Icon" type="Sprite2D" parent="."]
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("2_tliy1")
