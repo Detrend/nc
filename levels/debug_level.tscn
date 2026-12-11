@@ -1,17 +1,26 @@
-[gd_scene load_steps=100 format=3 uid="uid://b1abdtoscxj7t"]
+[gd_scene load_steps=127 format=3 uid="uid://b1abdtoscxj7t"]
 
 [ext_resource type="Script" uid="uid://be00i81icyu5g" path="res://scripts/level/Level.gd" id="1_6120l"]
 [ext_resource type="Script" uid="uid://b8tkglirbwf1e" path="res://scripts/reactivity/ActivatorPool.gd" id="2_8u1f1"]
+[ext_resource type="Script" uid="uid://bbt07sf8vceiw" path="res://scripts/reactivity/Activator.gd" id="3_ro8wi"]
 [ext_resource type="Resource" uid="uid://br7k55k3slnyy" path="res://materials/ga_lvl1/living_room.tres" id="4_0jxns"]
 [ext_resource type="PackedScene" uid="uid://byfpnxkb3xc6c" path="res://prefabs/Sector.tscn" id="5_q8nij"]
+[ext_resource type="Script" uid="uid://3av8aia3g1rm" path="res://scripts/sector/Sector.gd" id="6_51dmx"]
 [ext_resource type="Resource" uid="uid://ggr55sy6mhm6" path="res://materials/ga_lvl1/living_room_tech.tres" id="7_0jxns"]
 [ext_resource type="Resource" uid="uid://cm5g45651t52b" path="res://materials/ga_lvl1/window.tres" id="7_1ub6n"]
 [ext_resource type="Script" uid="uid://cft80p5qydrwt" path="res://scripts/sector/SectorProperties.gd" id="7_87x7j"]
 [ext_resource type="Resource" uid="uid://nh1mhkb8yruk" path="res://materials/ga_lvl1/alien.tres" id="8_aex51"]
+[ext_resource type="Resource" uid="uid://bltper7rsrhdu" path="res://materials/ga_lvl1/door_track_15.tres" id="8_ga7ig"]
+[ext_resource type="Script" uid="uid://crfvtueim4q0s" path="res://scripts/reactivity/Trigger.gd" id="8_k0miw"]
 [ext_resource type="Resource" uid="uid://djk11djeyskmb" path="res://materials/ga_lvl1/cc.tres" id="9_8h4gn"]
+[ext_resource type="Resource" uid="uid://d35fhmwwcqoem" path="res://materials/ga_lvl1/office.tres" id="9_gwy12"]
+[ext_resource type="Script" uid="uid://d1u512ud4vhrt" path="res://scripts/reactivity/SectorAltConfig.gd" id="9_k0miw"]
 [ext_resource type="Resource" uid="uid://dcestxn0jg3u5" path="res://materials/ga_lvl1/cc_acid.tres" id="10_6ckx4"]
+[ext_resource type="Resource" uid="uid://d3u8ti68yjxth" path="res://materials/ga_lvl1/door_big.tres" id="10_dfyd7"]
 [ext_resource type="PackedScene" uid="uid://ctwevapidummr" path="res://prefabs/Lights/PointLight.tscn" id="12_lf5ei"]
+[ext_resource type="PackedScene" uid="uid://dq3rsp8w14cbs" path="res://prefabs/PickUps/RocketLauncher.tscn" id="14_ro8wi"]
 [ext_resource type="PackedScene" uid="uid://1dbhovgj17my" path="res://prefabs/PickUps/Shotgun.tscn" id="15_a52h4"]
+[ext_resource type="Resource" uid="uid://cvsj1xrjcngag" path="res://materials/ga_lvl1/broken_room.tres" id="15_ga7ig"]
 [ext_resource type="PackedScene" uid="uid://bjmy41pmbvxwn" path="res://prefabs/PickUps/Railgun.tscn" id="16_i3f40"]
 [ext_resource type="PackedScene" uid="uid://3yx126jx5y0c" path="res://prefabs/PickUps/PlasmaRifle.tscn" id="17_ivt5s"]
 [ext_resource type="PackedScene" uid="uid://b8tr8d62bd5s2" path="res://prefabs/PickUps/HpBig.tscn" id="18_51dmx"]
@@ -30,6 +39,118 @@ script = ExtResource("7_87x7j")
 floor_height = 2.75
 ceiling_height = 8.0
 material = ExtResource("4_0jxns")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_31gex"]
+script = ExtResource("7_87x7j")
+floor_height = 2.75
+ceiling_height = 4.25
+material = ExtResource("8_ga7ig")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_l1hmg"]
+script = ExtResource("7_87x7j")
+floor_height = 2.75
+ceiling_height = 2.75
+material = ExtResource("10_dfyd7")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_x1epd"]
+script = ExtResource("7_87x7j")
+floor_height = 2.75
+ceiling_height = 4.25
+material = ExtResource("8_ga7ig")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_onfid"]
+script = ExtResource("7_87x7j")
+floor_height = 2.75
+ceiling_height = 8.0
+material = ExtResource("9_8h4gn")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_tmwav"]
+script = ExtResource("7_87x7j")
+floor_height = 2.75
+ceiling_height = 8.0
+material = ExtResource("9_8h4gn")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_5inoi"]
+script = ExtResource("7_87x7j")
+floor_height = 2.75
+ceiling_height = 4.25
+material = ExtResource("9_8h4gn")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_ei4y4"]
+script = ExtResource("7_87x7j")
+floor_height = 2.75
+ceiling_height = 2.75
+material = ExtResource("10_dfyd7")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_dib2j"]
+script = ExtResource("7_87x7j")
+floor_height = 2.75
+ceiling_height = 4.25
+material = ExtResource("8_ga7ig")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_8x4t4"]
+script = ExtResource("7_87x7j")
+floor_height = 3.0
+ceiling_height = 8.0
+material = ExtResource("9_gwy12")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_ls5xc"]
+script = ExtResource("7_87x7j")
+floor_height = 3.0
+ceiling_height = 8.0
+material = ExtResource("9_gwy12")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_hm6a5"]
+script = ExtResource("7_87x7j")
+ceiling_height = 8.0
+damage = 50
+material = ExtResource("10_6ckx4")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_2d4br"]
+script = ExtResource("7_87x7j")
+ceiling_height = 8.0
+damage = 50
+material = ExtResource("10_6ckx4")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_4lti8"]
+script = ExtResource("7_87x7j")
+ceiling_height = 8.0
+damage = 50
+material = ExtResource("10_6ckx4")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_gjiyf"]
+script = ExtResource("7_87x7j")
+floor_height = 3.0
+ceiling_height = 8.0
+material = ExtResource("9_gwy12")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_0v44o"]
+script = ExtResource("7_87x7j")
+ceiling_height = 8.0
+damage = 50
+material = ExtResource("10_6ckx4")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_e077r"]
+script = ExtResource("7_87x7j")
+floor_height = 5.0
+ceiling_height = 8.0
+material = ExtResource("15_ga7ig")
 metadata/_custom_type_script = "uid://cft80p5qydrwt"
 
 [sub_resource type="Resource" id="Resource_aex51"]
@@ -360,6 +481,20 @@ ceiling_height = 5.0
 material = ExtResource("8_aex51")
 metadata/_custom_type_script = "uid://cft80p5qydrwt"
 
+[sub_resource type="Resource" id="Resource_3ql21"]
+script = ExtResource("7_87x7j")
+floor_height = 2.0
+ceiling_height = 5.0
+material = ExtResource("8_aex51")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
+[sub_resource type="Resource" id="Resource_1bbne"]
+script = ExtResource("7_87x7j")
+floor_height = 2.0
+ceiling_height = 5.0
+material = ExtResource("8_aex51")
+metadata/_custom_type_script = "uid://cft80p5qydrwt"
+
 [sub_resource type="Resource" id="Resource_65fjt"]
 script = ExtResource("7_87x7j")
 floor_height = 2.0
@@ -566,7 +701,7 @@ metadata/_custom_type_script = "uid://cft80p5qydrwt"
 
 [node name="DebugLevel" type="Node2D"]
 script = ExtResource("1_6120l")
-music = "Asymetry Arena"
+music = "multiplayer_music"
 export_scale = Vector3(0.2, 0.2, 2)
 export_texture_scale = 2.0
 export_texture_extrude_scale = 2.0
@@ -574,6 +709,15 @@ export_path = "../../nc-private/content/levels/dm_level.json"
 
 [node name="Activators" type="Node" parent="."]
 script = ExtResource("2_8u1f1")
+
+[node name="RL_Lift" type="Node" parent="Activators"]
+script = ExtResource("3_ro8wi")
+
+[node name="Door1" type="Node" parent="Activators"]
+script = ExtResource("3_ro8wi")
+
+[node name="Door2" type="Node" parent="Activators"]
+script = ExtResource("3_ro8wi")
 
 [node name="Sectors" type="Node2D" parent="."]
 
@@ -588,12 +732,304 @@ portal_wall_length = 10.0
 [node name="Sector-5569" parent="Sectors" instance=ExtResource("5_q8nij")]
 position = Vector2(30, -10)
 color = Color(0.6588682, 0.31505007, 0.4493537, 1)
-polygon = PackedVector2Array(0, 0, 20, -10, 20, 30, 0, 20)
+polygon = PackedVector2Array(0, 0, 20, -10, 21, 0, 21, 20, 20, 30, 0, 20)
 data = SubResource("Resource_0jxns")
 floor_height = 2.75
 ceiling_height = 8.0
 sector_material = ExtResource("4_0jxns")
 portal_wall_length = 22.36068
+
+[node name="Sector-5569a" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(30, -10)
+color = Color(0.6588682, 0.31505007, 0.4493537, 1)
+polygon = PackedVector2Array(28, 4, 28, 15, 21, 20, 21, 0)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_31gex")
+floor_height = 2.75
+ceiling_height = 4.25
+sector_material = ExtResource("8_ga7ig")
+portal_wall_length = 11.0
+portal_destination_wall_length = -1.0
+
+[node name="Trigger" type="Node" parent="Sectors/Sector-5569a" node_paths=PackedStringArray("target")]
+script = ExtResource("8_k0miw")
+target = NodePath("../../../Activators/Door1")
+timeout = 1.0
+can_turn_off = true
+while_entity_is_alive = true
+
+[node name="Sector-5569a3" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(35, -10)
+color = Color(0.6588682, 0.31505007, 0.4493537, 1)
+polygon = PackedVector2Array(27, 4, 27, 15, 23, 15, 23, 4)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_l1hmg")
+floor_height = 2.75
+ceiling_height = 2.75
+sector_material = ExtResource("10_dfyd7")
+portal_wall_length = 11.0
+portal_destination_wall_length = -1.0
+
+[node name="Configuration" type="Node" parent="Sectors/Sector-5569a3" node_paths=PackedStringArray("source")]
+script = ExtResource("9_k0miw")
+source = NodePath("../../../Activators/Door1")
+move_speed = 10.0
+floor_height = 4.25
+ceiling_mode = 2
+ceiling_height = 4.75
+
+[node name="Sector-5569a3a" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, -10)
+color = Color(0.6588682, 0.31505007, 0.4493537, 1)
+polygon = PackedVector2Array(30, 0, 30, 20, 22, 15, 22, 4)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_x1epd")
+floor_height = 2.75
+ceiling_height = 4.25
+sector_material = ExtResource("8_ga7ig")
+portal_wall_length = 20.0
+portal_destination_wall_length = -1.0
+
+[node name="Trigger" type="Node" parent="Sectors/Sector-5569a3a" node_paths=PackedStringArray("target")]
+script = ExtResource("8_k0miw")
+target = NodePath("../../../Activators/Door1")
+timeout = 1.0
+can_turn_off = true
+while_entity_is_alive = true
+
+[node name="Sector-5569a2" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, -10)
+color = Color(0.6588682, 0.31505007, 0.4493537, 1)
+polygon = PackedVector2Array(50, -20, 50, 0, 50, 20, 50, 40, 30, 20, 30, 0)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_onfid")
+floor_height = 2.75
+ceiling_height = 8.0
+sector_material = ExtResource("9_8h4gn")
+portal_wall_length = 20.0
+portal_destination_wall_length = -1.0
+
+[node name="Sector-5569a2b" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, -10)
+color = Color(0.6588682, 0.31505007, 0.4493537, 1)
+polygon = PackedVector2Array(90, 20, 70, 40, 50, 40, 50, 20, 70, 20)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_tmwav")
+floor_height = 2.75
+ceiling_height = 8.0
+sector_material = ExtResource("9_8h4gn")
+portal_wall_length = 28.284271
+portal_destination_wall_length = -1.0
+
+[node name="Sector-5569a2e" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, 0)
+color = Color(0.6588682, 0.31505007, 0.4493537, 1)
+polygon = PackedVector2Array(70, 50, 50, 50, 55, 42, 66, 42)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_5inoi")
+floor_height = 2.75
+ceiling_height = 4.25
+sector_material = ExtResource("9_8h4gn")
+portal_wall_length = 20.0
+portal_destination_wall_length = -1.0
+
+[node name="Trigger" type="Node" parent="Sectors/Sector-5569a2e" node_paths=PackedStringArray("target")]
+script = ExtResource("8_k0miw")
+target = NodePath("../../../Activators/Door2")
+timeout = 1.0
+can_turn_off = true
+while_entity_is_alive = true
+
+[node name="Sector-5569a2i" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, -4)
+color = Color(0.6588682, 0.31505007, 0.4493537, 1)
+polygon = PackedVector2Array(55, 42, 66, 42, 66, 46, 55, 46)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_ei4y4")
+floor_height = 2.75
+ceiling_height = 2.75
+sector_material = ExtResource("10_dfyd7")
+portal_wall_length = 11.0
+portal_destination_wall_length = -1.0
+
+[node name="Configuration" type="Node" parent="Sectors/Sector-5569a2i" node_paths=PackedStringArray("source")]
+script = ExtResource("9_k0miw")
+source = NodePath("../../../Activators/Door2")
+move_speed = 10.0
+floor_height = 2.75
+ceiling_mode = 2
+ceiling_height = 4.25
+
+[node name="Sector-5569a2j" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, -9)
+color = Color(0.6588682, 0.31505007, 0.4493537, 1)
+polygon = PackedVector2Array(50, 39, 70, 39, 66, 47, 55, 47)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_dib2j")
+floor_height = 2.75
+ceiling_height = 4.25
+sector_material = ExtResource("8_ga7ig")
+portal_wall_length = 20.0
+portal_destination_wall_length = -1.0
+
+[node name="Trigger" type="Node" parent="Sectors/Sector-5569a2j" node_paths=PackedStringArray("target")]
+script = ExtResource("8_k0miw")
+target = NodePath("../../../Activators/Door2")
+timeout = 1.0
+can_turn_off = true
+while_entity_is_alive = true
+
+[node name="Sector-5569a2a" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, -10)
+color = Color(0.62786376, 0.25279707, 0.39930713, 1)
+polygon = PackedVector2Array(70, -20, 70, 0, 50, 0, 50, -20)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_8x4t4")
+floor_height = 3.0
+ceiling_height = 8.0
+sector_material = ExtResource("9_gwy12")
+portal_wall_length = 20.0
+portal_destination_wall_length = -1.0
+
+[node name="Trigger" type="Node" parent="Sectors/Sector-5569a2a" node_paths=PackedStringArray("target")]
+script = ExtResource("8_k0miw")
+target = NodePath("../../../Activators/RL_Lift")
+timeout = 1.0
+can_turn_off = true
+while_entity_is_alive = true
+
+[node name="Sector-5569a2k" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, -10)
+color = Color(0.62786376, 0.25279707, 0.39930713, 1)
+polygon = PackedVector2Array(90, 0, 70, 0, 70, -20, 82, -11)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_ls5xc")
+floor_height = 3.0
+ceiling_height = 8.0
+sector_material = ExtResource("9_gwy12")
+portal_wall_length = 20.0
+portal_destination_wall_length = -1.0
+
+[node name="Trigger" type="Node" parent="Sectors/Sector-5569a2k" node_paths=PackedStringArray("target")]
+script = ExtResource("8_k0miw")
+target = NodePath("../../../Activators/RL_Lift")
+timeout = 1.0
+can_turn_off = true
+while_entity_is_alive = true
+
+[node name="Sector-5569a2g" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, -10)
+polygon = PackedVector2Array(50, -30, 70, -30, 70, -20, 50, -20)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_hm6a5")
+ceiling_height = 8.0
+damage = 50
+sector_material = ExtResource("10_6ckx4")
+portal_wall_length = 20.0
+portal_destination_wall_length = -1.0
+
+[node name="Sector-5569a2f" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, -10)
+polygon = PackedVector2Array(70, -30, 90, -20, 82, -11, 70, -20)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_2d4br")
+ceiling_height = 8.0
+damage = 50
+sector_material = ExtResource("10_6ckx4")
+portal_wall_length = 22.36068
+portal_destination_wall_length = -1.0
+
+[node name="Sector-5569a2l" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, -10)
+polygon = PackedVector2Array(100, 0, 90, 0, 82, -11, 90, -20)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_4lti8")
+ceiling_height = 8.0
+damage = 50
+sector_material = ExtResource("10_6ckx4")
+portal_wall_length = 10.0
+portal_destination_wall_length = -1.0
+
+[node name="Sector-5569a2c" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, -10)
+color = Color(0.62786376, 0.25279707, 0.39930713, 1)
+polygon = PackedVector2Array(90, 20, 70, 20, 70, 0, 90, 0)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_gjiyf")
+floor_height = 3.0
+ceiling_height = 8.0
+sector_material = ExtResource("9_gwy12")
+portal_wall_length = 20.0
+portal_destination_wall_length = -1.0
+
+[node name="Trigger" type="Node" parent="Sectors/Sector-5569a2c" node_paths=PackedStringArray("target")]
+script = ExtResource("8_k0miw")
+target = NodePath("../../../Activators/RL_Lift")
+timeout = 1.0
+can_turn_off = true
+while_entity_is_alive = true
+
+[node name="Sector-5569a2h" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, -10)
+polygon = PackedVector2Array(100, 0, 100, 20, 90, 20, 90, 0)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_0v44o")
+ceiling_height = 8.0
+damage = 50
+sector_material = ExtResource("10_6ckx4")
+portal_wall_length = 20.0
+portal_destination_wall_length = -1.0
+
+[node name="Sector-5569a2d" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(40, -10)
+color = Color(0.501961, 0, 0.196078, 1)
+polygon = PackedVector2Array(50, 20, 50, 0, 70, 0, 70, 20)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_e077r")
+floor_height = 5.0
+ceiling_height = 8.0
+sector_material = ExtResource("15_ga7ig")
+portal_wall_length = 20.0
+portal_destination_wall_length = -1.0
+
+[node name="Configuration" type="Node" parent="Sectors/Sector-5569a2d" node_paths=PackedStringArray("source")]
+script = ExtResource("9_k0miw")
+source = NodePath("../../../Activators/RL_Lift")
+floor_mode = 2
+floor_height = 3.0
+ceiling_height = 8.0
 
 [node name="Sector-5569e" parent="Sectors" instance=ExtResource("5_q8nij")]
 position = Vector2(30, -10)
@@ -1110,12 +1546,43 @@ portal_wall_length = 10.0
 [node name="Sector-1962a" parent="Sectors" instance=ExtResource("5_q8nij")]
 position = Vector2(-76, -31)
 color = Color(0.75131977, 0.5006813, 0.5985867, 1)
-polygon = PackedVector2Array(-9, 46, -18.727066, 22.919273, -23.727066, -20.080727, -8.727066, -17.080727, -3.727066, -9.080727, -4, 21)
+polygon = PackedVector2Array(-9, 46, -18.727066, 22.919273, -4, 21, -7, 41)
 data = SubResource("Resource_7386j")
 floor_height = 2.0
 ceiling_height = 5.0
 sector_material = ExtResource("8_aex51")
 portal_wall_length = 25.079872
+
+[node name="Sector-1962c" type="Polygon2D" parent="Sectors" instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(-76, -31)
+color = Color(0.75131977, 0.5006813, 0.5985867, 1)
+polygon = PackedVector2Array(-24, -20, -4, -9, -4, 21, -18.727066, 22.919273)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_3ql21")
+floor_height = 2.0
+ceiling_height = 5.0
+sector_material = ExtResource("8_aex51")
+portal_wall_length = 22.825424
+portal_destination_wall_length = -1.0
+
+[node name="Sector-1962b" type="Polygon2D" parent="Sectors" node_paths=PackedStringArray("portal_destination") instance=ExtResource("5_q8nij")]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(-76, -31)
+color = Color(0.75131977, 0.5006813, 0.5985867, 1)
+polygon = PackedVector2Array(-4, 41, -7, 41, -4, 21)
+script = ExtResource("6_51dmx")
+data = SubResource("Resource_1bbne")
+floor_height = 2.0
+ceiling_height = 5.0
+sector_material = ExtResource("8_aex51")
+enable_portal = true
+portal_destination = NodePath("../Sector-5569a2e")
+portal_wall = 2
+portal_wall_length = 20.0
+portal_destination_wall_length = 20.0
 
 [node name="Sector-6276" parent="Sectors" instance=ExtResource("5_q8nij")]
 position = Vector2(-81, 30)
@@ -1450,6 +1917,10 @@ height_offset = 0.5
 
 [node name="Items" type="Node2D" parent="."]
 
+[node name="RocketLauncher" parent="Items" instance=ExtResource("14_ro8wi")]
+position = Vector2(99, -3)
+type_id = 8
+
 [node name="Lights" type="Node2D" parent="."]
 
 [node name="AmbientLight" parent="Lights" instance=ExtResource("42_8vl1x")]
@@ -1506,8 +1977,46 @@ position = Vector2(-124, -6)
 color = Color(1, 0, 0, 1)
 curve = SubResource("Curve_1ub6n")
 
+[node name="PointLight18" parent="Lights" instance=ExtResource("12_lf5ei")]
+position = Vector2(125, -25)
+color = Color(1, 0, 0, 1)
+radius = 5.0
+curve = SubResource("Curve_1ub6n")
+
+[node name="PointLight19" parent="Lights" instance=ExtResource("12_lf5ei")]
+position = Vector2(100, -36)
+color = Color(1, 0, 0, 1)
+radius = 5.0
+curve = SubResource("Curve_1ub6n")
+
+[node name="PointLight20" parent="Lights" instance=ExtResource("12_lf5ei")]
+position = Vector2(135, 0)
+color = Color(1, 0, 0, 1)
+radius = 5.0
+curve = SubResource("Curve_1ub6n")
+
 [node name="PointLight3" parent="Lights" instance=ExtResource("12_lf5ei")]
 position = Vector2(11, -20)
+radius = 5.0
+curve = SubResource("Curve_1ub6n")
+
+[node name="PointLight12" parent="Lights" instance=ExtResource("12_lf5ei")]
+position = Vector2(80, 0)
+radius = 5.0
+curve = SubResource("Curve_1ub6n")
+
+[node name="PointLight15" parent="Lights" instance=ExtResource("12_lf5ei")]
+position = Vector2(120, 0)
+radius = 5.0
+curve = SubResource("Curve_1ub6n")
+
+[node name="PointLight16" parent="Lights" instance=ExtResource("12_lf5ei")]
+position = Vector2(100, -20)
+radius = 5.0
+curve = SubResource("Curve_1ub6n")
+
+[node name="PointLight17" parent="Lights" instance=ExtResource("12_lf5ei")]
+position = Vector2(100, 20)
 radius = 5.0
 curve = SubResource("Curve_1ub6n")
 
@@ -1553,10 +2062,10 @@ position = Vector2(-41, 41)
 position = Vector2(-43, -39)
 
 [node name="HpSmall3" parent="." instance=ExtResource("19_vmdrq")]
-position = Vector2(-85, -6)
+position = Vector2(-90, -44)
 
 [node name="HpSmall4" parent="." instance=ExtResource("19_vmdrq")]
-position = Vector2(-87, 4)
+position = Vector2(-89, 11)
 
 [node name="HpSmall5" parent="." instance=ExtResource("19_vmdrq")]
 position = Vector2(-146, -31)
